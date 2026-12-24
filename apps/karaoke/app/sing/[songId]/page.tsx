@@ -1,4 +1,5 @@
 import { getSong } from "../../lib/catalog";
+import { requirePageSession } from "../../lib/require-session";
 import { Player } from "../../player";
 
 /**
@@ -7,6 +8,7 @@ import { Player } from "../../player";
  * client-side store when the catalog comes up empty.
  */
 export default async function SingPage({ params }: { params: Promise<{ songId: string }> }) {
+  await requirePageSession();
   const { songId } = await params;
   const song = (await getSong(songId)) ?? null;
   return <Player song={song} songId={songId} />;

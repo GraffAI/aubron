@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
+import { denyWithoutSession } from "../../../lib/require-session";
+
 /**
  * Multi-candidate lyric search for the picker step. Returns up to 8 distinct
  * sheets from LRCLIB (exact get + fuzzy search, deduped), each with enough
@@ -47,6 +49,9 @@ function toCandidate(hit: LrclibHit, source: string): LyricCandidate {
 }
 
 export async function GET(request: NextRequest) {
+  const denied = await denyWithoutSession(request);
+  if (denied) return denied;
+
   const artist = request.nextUrl.searchParams.get("artist")?.trim();
   const title = request.nextUrl.searchParams.get("title")?.trim();
   const duration = Number(request.nextUrl.searchParams.get("duration")) || undefined;

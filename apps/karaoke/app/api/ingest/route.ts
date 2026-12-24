@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server";
 
 import { applyAlignment, launchJob } from "../../lib/ingest";
 import { findLyrics, isAlignmentConfigured } from "../../lib/pipeline";
+import { denyWithoutSession } from "../../lib/require-session";
 import { lyricsToPlainLines } from "../../lib/retime";
 import { isStorageConfigured } from "../../lib/storage";
 import type { IngestJob, LyricsReport } from "../../lib/types";
@@ -33,6 +34,9 @@ interface IngestRequest {
  * can carry a poll forward (GET /api/ingest/<jobId>).
  */
 export async function POST(request: NextRequest) {
+  const denied = await denyWithoutSession(request);
+  if (denied) return denied;
+
   if (!isStorageConfigured()) {
     return NextResponse.json(
       { error: "library storage not configured (see README: Storage)" },

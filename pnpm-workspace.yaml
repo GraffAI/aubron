@@ -11,6 +11,10 @@ allowBuilds:
   esbuild: true
   lefthook: true
   sharp: true
+# karaoke only: 15.5.31 still asks for older sharp and postcss with published advisories.
+overrides:
+  "next@15.5.31>sharp": ^0.35.6
+  "next@15.5.31>postcss": ^8.5.35
 catalog:
   typescript: ^6.0.3
   tsup: ^8.5.1

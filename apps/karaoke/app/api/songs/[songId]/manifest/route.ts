@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 import { storedArtUrl, storedStemUrls } from "../../../../lib/catalog";
+import { denyWithoutSession } from "../../../../lib/require-session";
 import { getJson, isStorageConfigured } from "../../../../lib/storage";
 import type { StoredLibraryEntry } from "../../../../lib/types";
 
@@ -12,9 +13,12 @@ import type { StoredLibraryEntry } from "../../../../lib/types";
  * page. Same auth gate as everything else.
  */
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ songId: string }> },
 ) {
+  const denied = await denyWithoutSession(request);
+  if (denied) return denied;
+
   if (!isStorageConfigured()) {
     return NextResponse.json({ error: "library storage not configured" }, { status: 503 });
   }

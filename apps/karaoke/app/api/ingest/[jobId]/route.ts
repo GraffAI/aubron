@@ -11,6 +11,7 @@ import {
   startAlignment,
   whisperxToLrc,
 } from "../../../lib/pipeline";
+import { denyWithoutSession } from "../../../lib/require-session";
 import { alignedWordsToLrc, retimeLyrics, wordsToLrc } from "../../../lib/retime";
 import { getObjectBytes, isStorageConfigured, presignGet } from "../../../lib/storage";
 import type { IngestJob } from "../../../lib/types";
@@ -29,9 +30,12 @@ export const maxDuration = 300;
  * lyrics it already has, and the report says what happened.
  */
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ jobId: string }> },
 ) {
+  const denied = await denyWithoutSession(request);
+  if (denied) return denied;
+
   if (!isStorageConfigured()) {
     return NextResponse.json({ error: "library storage not configured" }, { status: 503 });
   }
