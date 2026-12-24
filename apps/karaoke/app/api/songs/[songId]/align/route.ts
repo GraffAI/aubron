@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server";
 
 import { writeJob } from "../../../../lib/ingest";
 import { alignmentProvider, startAlignment } from "../../../../lib/pipeline";
+import { denyWithoutSession } from "../../../../lib/require-session";
 import { lyricsToPlainLines } from "../../../../lib/retime";
 import { getJson, isStorageConfigured, presignGet } from "../../../../lib/storage";
 import type { IngestJob, StoredLibraryEntry } from "../../../../lib/types";
@@ -17,9 +18,12 @@ import type { IngestJob, StoredLibraryEntry } from "../../../../lib/types";
  * on failure the song keeps what it had.
  */
 export async function POST(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ songId: string }> },
 ) {
+  const denied = await denyWithoutSession(request);
+  if (denied) return denied;
+
   if (!isStorageConfigured()) {
     return NextResponse.json({ error: "library storage not configured" }, { status: 503 });
   }

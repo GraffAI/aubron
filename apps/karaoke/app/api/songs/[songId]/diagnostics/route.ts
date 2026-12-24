@@ -4,6 +4,7 @@ import type { NextRequest } from "next/server";
 import { storedArtUrl, storedStemUrls } from "../../../../lib/catalog";
 import { ingestReportKey, pipelineCommit } from "../../../../lib/ingest";
 import { isAlignmentConfigured } from "../../../../lib/pipeline";
+import { denyWithoutSession } from "../../../../lib/require-session";
 import { getJson, headObject, isStorageConfigured } from "../../../../lib/storage";
 import type { IngestReport, StoredLibraryEntry } from "../../../../lib/types";
 
@@ -17,9 +18,12 @@ import type { IngestReport, StoredLibraryEntry } from "../../../../lib/types";
  * Solo each stem in the ⓘ panel and hear exactly what was stored.
  */
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ songId: string }> },
 ) {
+  const denied = await denyWithoutSession(request);
+  if (denied) return denied;
+
   if (!isStorageConfigured()) {
     return NextResponse.json({ error: "library storage not configured" }, { status: 503 });
   }

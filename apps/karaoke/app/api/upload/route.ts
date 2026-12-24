@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
+import { denyWithoutSession } from "../../lib/require-session";
 import { isStorageConfigured, presignPut } from "../../lib/storage";
 
 /**
@@ -10,6 +11,9 @@ import { isStorageConfigured, presignPut } from "../../lib/storage";
  * exactly one key; nothing about the bucket is public.
  */
 export async function POST(request: NextRequest) {
+  const denied = await denyWithoutSession(request);
+  if (denied) return denied;
+
   if (!isStorageConfigured()) {
     return NextResponse.json(
       { error: "library storage not configured (see README: Storage)" },

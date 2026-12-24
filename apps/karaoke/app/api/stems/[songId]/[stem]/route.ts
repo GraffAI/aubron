@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
+import { denyWithoutSession } from "../../../../lib/require-session";
 import { getJson, getObjectStream, isStorageConfigured } from "../../../../lib/storage";
 import type { StoredLibraryEntry } from "../../../../lib/types";
 
@@ -11,9 +12,12 @@ import type { StoredLibraryEntry } from "../../../../lib/types";
  * reach the client.
  */
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ songId: string; stem: string }> },
 ) {
+  const denied = await denyWithoutSession(request);
+  if (denied) return denied;
+
   const { songId, stem } = await params;
   if (!isStorageConfigured()) {
     return NextResponse.json({ error: "library storage not configured" }, { status: 503 });

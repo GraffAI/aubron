@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server";
 
 import { findArtwork } from "../../../../lib/artwork";
 import { ingestReportKey, storeArtwork } from "../../../../lib/ingest";
+import { denyWithoutSession } from "../../../../lib/require-session";
 import { getJson, isStorageConfigured, putJson } from "../../../../lib/storage";
 import type { IngestReport, StoredLibraryEntry } from "../../../../lib/types";
 
@@ -13,9 +14,12 @@ import type { IngestReport, StoredLibraryEntry } from "../../../../lib/types";
  * artwork" is the recovery path for a wrong or missing cover.
  */
 export async function POST(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ songId: string }> },
 ) {
+  const denied = await denyWithoutSession(request);
+  if (denied) return denied;
+
   if (!isStorageConfigured()) {
     return NextResponse.json({ error: "library storage not configured" }, { status: 503 });
   }

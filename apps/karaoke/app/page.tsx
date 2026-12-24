@@ -3,12 +3,14 @@ import { Catalogue } from "./catalogue";
 import { isAuthEnabled } from "./lib/auth";
 import { getSongs } from "./lib/catalog";
 import { isAlignmentConfigured } from "./lib/pipeline";
+import { requirePageSession } from "./lib/require-session";
 import { isStorageConfigured } from "./lib/storage";
 
 // The library manifest and the auth banner both reflect runtime state.
 export const dynamic = "force-dynamic";
 
 export default async function Library() {
+  await requirePageSession();
   const songs = await getSongs();
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-2xl flex-col gap-8 px-6 py-12">

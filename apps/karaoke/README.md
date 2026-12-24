@@ -45,8 +45,12 @@ section for the deploy model.
   `app/lib/transcode.ts` (`transcodePlan`), unit-tested; the conversion is
   reported in the draft card so nobody wonders where their surround mix went.
 - **Auth** — set `KARAOKE_PASSCODE` and every page _and every stem file_ sits
-  behind an HMAC-signed session cookie (`middleware.ts`). The library is for
-  the household that lawfully owns the music; lawfully acquired ≠ lawfully
+  behind an HMAC-signed session cookie. It is checked twice: in `middleware.ts`,
+  and again in every API route and every page that reads the library
+  (`app/lib/require-session.ts`), because Next.js does not treat middleware as an
+  authorization boundary. A new route or page calls it first;
+  `require-session.test.ts` fails for an API route that doesn't. The library is
+  for the household that lawfully owns the music; lawfully acquired ≠ lawfully
   redistributed. Without a passcode the app runs open, which is fine only
   because the only bundled content is public-domain.
 

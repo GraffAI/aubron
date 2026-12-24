@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server";
 
 import { ingestReportKey, launchJob } from "../../../../lib/ingest";
 import { findLyrics, isAlignmentConfigured } from "../../../../lib/pipeline";
+import { denyWithoutSession } from "../../../../lib/require-session";
 import { deleteObject, getJson, isStorageConfigured } from "../../../../lib/storage";
 import type { IngestJob, IngestReport, StoredLibraryEntry } from "../../../../lib/types";
 
@@ -18,9 +19,12 @@ export const maxDuration = 300;
  * GET /api/ingest/<jobId> exactly like a first ingest.
  */
 export async function POST(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ songId: string }> },
 ) {
+  const denied = await denyWithoutSession(request);
+  if (denied) return denied;
+
   if (!isStorageConfigured()) {
     return NextResponse.json({ error: "library storage not configured" }, { status: 503 });
   }
